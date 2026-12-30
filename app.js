@@ -31,7 +31,7 @@ const remove = (store, id) => run(store, 'readwrite', s => s.delete(id));
 // ===== Zustand =====
 let songs = [];
 let playlists = [];
-let view = null;       // null = "Alle Lieder", sonst Playlist-ID
+let view = null;       // null = "Ohne Playlist", sonst Playlist-ID
 let queue = [];        // Lied-IDs, die gerade der Reihe nach laufen
 let currentId = null;
 let shuffle = false;
@@ -54,13 +54,17 @@ const currentPlaylist = () => playlists.find(p => p.id === view);
 
 function visibleSongs() {
   const list = currentPlaylist();
-  if (!list) return songs;
+  if (!list) {
+    // Lieder, die schon in einer Playlist sind, tauchen hier nicht mehr auf
+    const used = new Set(playlists.flatMap(p => p.songIds));
+    return songs.filter(s => !used.has(s.id));
+  }
   return list.songIds.map(id => songs.find(s => s.id === id)).filter(Boolean);
 }
 
 function render() {
   $('tabs').replaceChildren(
-    button('Alle Lieder', () => { view = null; render(); }, view === null ? 'active' : ''),
+    button('Ohne Playlist', () => { view = null; render(); }, view === null ? 'active' : ''),
     ...playlists.map(p => button(p.name, () => { view = p.id; render(); }, view === p.id ? 'active' : '')),
     button('+ Playlist', createPlaylist)
   );
@@ -82,16 +86,22 @@ function render() {
   }));
 
   $('empty').textContent = shown.length ? ''
-    : list ? 'Noch leer. Geh auf "Alle Lieder" und tipp bei einem Lied auf +.'
+    : list ? 'Noch leer. Tipp oben auf "+ Lieder", oder geh auf "Ohne Playlist" und tipp auf +.'
+    : songs.length ? 'Alle Lieder sind in Playlisten.'
     : 'Noch keine Lieder. Tipp oben auf "+ Lieder" und such dir Dateien am Handy aus.';
 }
 
 // ===== Lieder und Playlisten verwalten =====
 $('fileInput').onchange = async event => {
+  const list = currentPlaylist();   // ist gerade eine Playlist offen?
   try {
     for (const file of event.target.files) {
       const name = file.name.replace(/\.[^.]+$/, '');   // Dateiendung weg
-      await add('songs', { name, file });
+      const id = await add('songs', { name, file });
+      if (list) {
+        list.songIds.push(id);
+        await put('playlists', list);
+      }
     }
   } catch (err) {
     alert('Speichern hat nicht geklappt: ' + err);
@@ -122,6 +132,7 @@ function openAddDialog(songId) {
     if (!p.songIds.includes(songId)) p.songIds.push(songId);
     await put('playlists', p);
     $('addDialog').close();
+    render();
   }));
   if (!choices.length) choices.push(document.createTextNode('Leg zuerst mit "+ Playlist" eine an.'));
   $('addChoices').replaceChildren(...choices);
@@ -149,7 +160,7 @@ async function deleteSong(song) {
     currentId = null;
     $('title').textContent = 'Kein Lied ausgewählt';
     $('now').textContent = $('dur').textContent = '0:00';
-    $('seek').value = 0;
+    setSeek(0);
   }
   songs = await getAll('songs');
   render();
@@ -202,17 +213,25 @@ const format = sec => isFinite(sec)
 $('play').onclick = toggle;
 $('next').onclick = () => step(1);
 $('prev').onclick = () => step(-1);
-$('shuffle').onclick = e => { shuffle = !shuffle; e.target.classList.toggle('active', shuffle); };
-$('repeat').onclick = e => { repeat = !repeat; e.target.classList.toggle('active', repeat); };
-$('seek').oninput = e => { if (audio.duration) audio.currentTime = e.target.value / 100 * audio.duration; };
+$('shuffle').onclick = e => { shuffle = !shuffle; e.currentTarget.classList.toggle('active', shuffle); };
+$('repeat').onclick = e => { repeat = !repeat; e.currentTarget.classList.toggle('active', repeat); };
+// den schon gespielten Teil der Leiste einfärben (--fill wird in style.css benutzt)
+function setSeek(percent) {
+  $('seek').value = percent;
+  $('seek').style.setProperty('--fill', percent + '%');
+}
+$('seek').oninput = e => {
+  setSeek(e.target.value);
+  if (audio.duration) audio.currentTime = e.target.value / 100 * audio.duration;
+};
 
-audio.onplay = () => $('play').textContent = '⏸';
-audio.onpause = () => $('play').textContent = '▶';
+audio.onplay = () => $('play').classList.add('on');
+audio.onpause = () => $('play').classList.remove('on');
 audio.onended = () => step(1, true);
 audio.ontimeupdate = () => {
   $('now').textContent = format(audio.currentTime);
   $('dur').textContent = format(audio.duration);
-  $('seek').value = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
+  setSeek(audio.duration ? audio.currentTime / audio.duration * 100 : 0);
 };
 
 if ('mediaSession' in navigator) {

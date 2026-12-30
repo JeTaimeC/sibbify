@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111318">
+<meta name="theme-color" content="#062b1f">
 <title>Sibbify</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-  <h1>Sibbify</h1>
+  <h1><img src="icon-192.png" alt="">Sibbify</h1>
   <label class="btn">+ Lieder<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden></label>
 </header>
 
@@ -29,11 +29,11 @@
   <input id="seek" type="range" min="0" max="100" value="0" aria-label="Position">
   <div class="time"><span id="now">0:00</span><span id="dur">0:00</span></div>
   <div class="controls">
-    <button id="shuffle">Zufall</button>
-    <button id="prev" aria-label="Zurück">⏮</button>
-    <button id="play" aria-label="Abspielen">▶</button>
-    <button id="next" aria-label="Weiter">⏭</button>
-    <button id="repeat">Wiederholen</button>
+    <button id="shuffle" aria-label="Zufall"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+    <button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="play" aria-label="Abspielen"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+    <button id="repeat" aria-label="Wiederholen"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
   </div>
 </footer>
 
