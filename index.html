@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<title>Sibbify</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sibbify</h1>
+  <label class="btn">+ Lieder<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden></label>
+</header>
+
+<nav id="tabs"></nav>
+
+<main>
+  <div id="listTools"></div>
+  <ul id="songList"></ul>
+  <p id="empty"></p>
+</main>
+
+<footer>
+  <div id="title">Kein Lied ausgewählt</div>
+  <input id="seek" type="range" min="0" max="100" value="0" aria-label="Position">
+  <div class="time"><span id="now">0:00</span><span id="dur">0:00</span></div>
+  <div class="controls">
+    <button id="shuffle">Zufall</button>
+    <button id="prev" aria-label="Zurück">⏮</button>
+    <button id="play" aria-label="Abspielen">▶</button>
+    <button id="next" aria-label="Weiter">⏭</button>
+    <button id="repeat">Wiederholen</button>
+  </div>
+</footer>
+
+<dialog id="addDialog">
+  <h2>In welche Playlist?</h2>
+  <div id="addChoices"></div>
+  <form method="dialog"><button>Abbrechen</button></form>
+</dialog>
+
+<audio id="audio"></audio>
+<script src="app.js"></script>
+</body>
+</html>
