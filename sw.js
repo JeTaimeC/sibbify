@@ -1,6 +1,7 @@
 // Service Worker: speichert die App am Handy, damit sie ohne Internet startet.
-const CACHE = 'musik-v3';
-const FILES = ['./', 'index.html', 'style.css', 'fixm4a.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'musik-v4';
+const FILES = ['./', 'index.html', 'style.css', 'fixm4a.js', 'swipe.js', 'app.js', 'manifest.webmanifest',
+  'icon-192.png', 'icon-512.png', 'icon-nacht.png', 'icon-sunset.png', 'icon-gold.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

@@ -27,6 +27,7 @@
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM4 5l12 7-12 7z"/></symbol>
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4M4 19 20 4M20 15v4h-4M14.500 14l5.500 5M4 5l5 4.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 0 0 0 18c1.500 0 2.200-1 2-2.200-.3-1.500.5-2.800 2-2.800h2a3 3 0 0 0 3-3C21 7 17 3 12 3zM7 13.500a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zM10 9a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zM15 9a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 4v10.300A3.500 3 0 1 0 11 17V8l8-2v6.300A3.500 3 0 1 0 21 15V2z"/></symbol>
 </svg>
 
@@ -64,9 +65,11 @@
 </section>
 
 <dialog id="sheet"><h2 id="sheetTitle"></h2><div id="sheetItems"></div></dialog>
+<input id="coverInput" type="file" accept="image/*" hidden>
 <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
 <audio id="audio"></audio>
 <script src="fixm4a.js"></script>
+<script src="swipe.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
