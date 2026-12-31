@@ -2,8 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#062b1f">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#071a13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Sibbify</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -11,39 +13,60 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1><img src="icon-192.png" alt="">Sibbify</h1>
-  <label class="btn">+ Lieder<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden></label>
-</header>
+<!-- Alle Symbole einmal hier, benutzt werden sie mit <use href="#i-..."> -->
+<svg hidden>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 3h2v18H4zM9 3h2v18H9zM14.2 3.6l1.9-.6 5 17-1.9.6z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15.5 4 17 5.5 10.5 12l6.5 6.5-1.5 1.5-8-8z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m4 8.500 1.500-1.500 6.500 6.500 6.500-6.500L20 8.500l-8 8z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12.500-7.500z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5h2v14H5zM20 5v14L8 12z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM4 5l12 7-12 7z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4M4 19 20 4M20 15v4h-4M14.500 14l5.500 5M4 5l5 4.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 4v10.300A3.500 3 0 1 0 11 17V8l8-2v6.300A3.500 3 0 1 0 21 15V2z"/></symbol>
+</svg>
 
-<nav id="tabs"></nav>
+<main id="page"></main>
 
-<main>
-  <div id="listTools"></div>
-  <ul id="songList"></ul>
-  <p id="empty"></p>
-</main>
+<div id="bottom">
+  <div id="mini" hidden>
+    <button id="miniOpen"><span class="cover" id="miniCover"></span><span id="miniTitle"></span></button>
+    <button id="miniPlay" aria-label="Abspielen oder Pause"></button>
+    <div id="miniBar"></div>
+  </div>
+  <nav>
+    <button data-view="home"><svg><use href="#i-home"/></svg>Start</button>
+    <button data-view="library"><svg><use href="#i-library"/></svg>Bibliothek</button>
+  </nav>
+</div>
 
-<footer>
-  <div id="title">Kein Lied ausgewählt</div>
-  <input id="seek" type="range" min="0" max="100" value="0" aria-label="Position">
+<section id="player" inert>
+  <header>
+    <button id="playerClose" class="icon" aria-label="Schließen"><svg><use href="#i-down"/></svg></button>
+    <span id="playerFrom"></span>
+    <button id="playerMore" class="icon" aria-label="Mehr"><svg><use href="#i-more"/></svg></button>
+  </header>
+  <div class="cover" id="bigCover"></div>
+  <div id="title"></div>
+  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
   <div class="time"><span id="now">0:00</span><span id="dur">0:00</span></div>
   <div class="controls">
-    <button id="shuffle" aria-label="Zufall"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
-    <button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-    <button id="play" aria-label="Abspielen"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-    <button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
-    <button id="repeat" aria-label="Wiederholen"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+    <button id="shuffle" class="icon" aria-label="Zufall"><svg><use href="#i-shuffle"/></svg></button>
+    <button id="prev" class="icon" aria-label="Ein Lied zurück"><svg><use href="#i-prev"/></svg></button>
+    <button id="play" aria-label="Abspielen oder Pause"></button>
+    <button id="next" class="icon" aria-label="Nächstes Lied"><svg><use href="#i-next"/></svg></button>
+    <button id="repeat" class="icon" aria-label="Wiederholen"><svg><use href="#i-repeat"/></svg></button>
   </div>
-</footer>
+</section>
 
-<dialog id="addDialog">
-  <h2>In welche Playlist?</h2>
-  <div id="addChoices"></div>
-  <form method="dialog"><button>Abbrechen</button></form>
-</dialog>
-
+<dialog id="sheet"><h2 id="sheetTitle"></h2><div id="sheetItems"></div></dialog>
+<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
 <audio id="audio"></audio>
+<script src="fixm4a.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
